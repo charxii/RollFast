@@ -1,0 +1,57 @@
+/* RollFast — Performance CSS Layer
+ *
+ * Uses modern CSS containment and content-visibility to stop Roll20 from
+ * recalculating layout & painting off-screen chat messages and journal rows.
+ */
+
+/* 1. Chat & Sidebar List Virtualization via content-visibility: auto */
+html[data-r20bg-containment="true"] #textchat .content > .message {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 68px;
+  contain: layout style;
+}
+
+html[data-r20bg-containment="true"] #journal .dd-item,
+html[data-r20bg-containment="true"] #journal .journalitem,
+html[data-r20bg-containment="true"] #artlibrary .dd-item,
+html[data-r20bg-containment="true"] #artlibrary .result,
+html[data-r20bg-containment="true"] #compendium .result,
+html[data-r20bg-containment="true"] #jukebox .playlist,
+html[data-r20bg-containment="true"] #jukebox .track {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 34px;
+  contain: layout style;
+}
+
+/* Safe layout/style containment on major sidebar panels (never paint-clipping popovers) */
+html[data-r20bg-containment="true"] #rightsidebar,
+html[data-r20bg-containment="true"] #textchat,
+html[data-r20bg-containment="true"] #journal,
+html[data-r20bg-containment="true"] #artlibrary,
+html[data-r20bg-containment="true"] #compendium,
+html[data-r20bg-containment="true"] #jukebox {
+  contain: layout style;
+}
+
+/* Prevent scroll chaining & improve scroll responsiveness */
+html[data-r20bg-containment="true"] #textchat,
+html[data-r20bg-containment="true"] #journal .content,
+html[data-r20bg-containment="true"] #artlibrary .content,
+html[data-r20bg-containment="true"] #compendium .content {
+  overscroll-behavior: contain;
+}
+
+/* 2. Reduce Motion / Snappy UI (strips sluggish legacy transitions & box-shadow repaints) */
+html[data-r20bg-reduce-motion="true"] #rightsidebar,
+html[data-r20bg-reduce-motion="true"] #rightsidebar *,
+html[data-r20bg-reduce-motion="true"] #floatingtoolbar,
+html[data-r20bg-reduce-motion="true"] #floatingtoolbar *,
+html[data-r20bg-reduce-motion="true"] #secondary-toolbar,
+html[data-r20bg-reduce-motion="true"] #secondary-toolbar *,
+html[data-r20bg-reduce-motion="true"] #page-toolbar,
+html[data-r20bg-reduce-motion="true"] #page-toolbar *,
+html[data-r20bg-reduce-motion="true"] .ui-dialog,
+html[data-r20bg-reduce-motion="true"] .tipsy {
+  transition-duration: 0.04s !important;
+  animation-duration: 0.05s !important;
+}

@@ -1,0 +1,738 @@
+/* RollFast — Modern Flat UI Overhaul & Layout Fixes
+ *
+ * Scoped carefully to Roll20's outer shell (sidebar, flat chat feed, toolbars,
+ * dialog chrome, playerzone) while leaving the VTT canvas and .charsheet intact.
+ */
+
+/* ==========================================================================
+   Theme Tokens
+   ========================================================================== */
+
+html[data-r20bg-theme="obsidian"] {
+  --r20bg-bg-0: #0d1016;
+  --r20bg-bg-1: #131720;
+  --r20bg-bg-2: #1a202c;
+  --r20bg-bg-3: #232b3b;
+  --r20bg-surface-float: rgba(16, 20, 29, 0.94);
+  --r20bg-border: rgba(255, 255, 255, 0.08);
+  --r20bg-border-subtle: rgba(255, 255, 255, 0.05);
+  --r20bg-border-strong: rgba(255, 255, 255, 0.15);
+  --r20bg-hover: rgba(255, 255, 255, 0.03);
+  --r20bg-text-0: #eef2f9;
+  --r20bg-text-1: #b8c2d6;
+  --r20bg-text-2: #7b879e;
+  --r20bg-accent: #818cf8;
+  --r20bg-accent-soft: rgba(129, 140, 248, 0.18);
+  --r20bg-whisper-bg: rgba(167, 139, 250, 0.09);
+  --r20bg-whisper-border: #a78bfa;
+  --r20bg-emote-bg: rgba(251, 191, 36, 0.07);
+  --r20bg-emote-border: #f59e0b;
+  --r20bg-roll-bg: rgba(255, 255, 255, 0.09);
+  --r20bg-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --r20bg-scroll-thumb: rgba(255, 255, 255, 0.16);
+  --r20bg-scroll-thumb-hover: rgba(255, 255, 255, 0.28);
+}
+
+html[data-r20bg-theme="slate"] {
+  --r20bg-bg-0: #0f1722;
+  --r20bg-bg-1: #152030;
+  --r20bg-bg-2: #1d2b40;
+  --r20bg-bg-3: #273954;
+  --r20bg-surface-float: rgba(18, 28, 43, 0.94);
+  --r20bg-border: rgba(148, 163, 184, 0.14);
+  --r20bg-border-subtle: rgba(148, 163, 184, 0.08);
+  --r20bg-border-strong: rgba(148, 163, 184, 0.26);
+  --r20bg-hover: rgba(148, 163, 184, 0.05);
+  --r20bg-text-0: #f1f5f9;
+  --r20bg-text-1: #cbd5e1;
+  --r20bg-text-2: #8aa0bc;
+  --r20bg-accent: #38bdf8;
+  --r20bg-accent-soft: rgba(56, 189, 248, 0.18);
+  --r20bg-whisper-bg: rgba(56, 189, 248, 0.09);
+  --r20bg-whisper-border: #38bdf8;
+  --r20bg-emote-bg: rgba(245, 158, 11, 0.08);
+  --r20bg-emote-border: #fbbf24;
+  --r20bg-roll-bg: rgba(148, 163, 184, 0.15);
+  --r20bg-shadow: 0 10px 28px rgba(4, 10, 20, 0.48);
+  --r20bg-scroll-thumb: rgba(148, 163, 184, 0.22);
+  --r20bg-scroll-thumb-hover: rgba(148, 163, 184, 0.38);
+}
+
+html[data-r20bg-theme="light"] {
+  --r20bg-bg-0: #f4f6fa;
+  --r20bg-bg-1: #ffffff;
+  --r20bg-bg-2: #f1f4f9;
+  --r20bg-bg-3: #e5eaf2;
+  --r20bg-surface-float: rgba(255, 255, 255, 0.96);
+  --r20bg-border: rgba(15, 23, 42, 0.09);
+  --r20bg-border-subtle: rgba(15, 23, 42, 0.06);
+  --r20bg-border-strong: rgba(15, 23, 42, 0.18);
+  --r20bg-hover: rgba(15, 23, 42, 0.03);
+  --r20bg-text-0: #0f172a;
+  --r20bg-text-1: #334155;
+  --r20bg-text-2: #64748b;
+  --r20bg-accent: #4f46e5;
+  --r20bg-accent-soft: rgba(79, 70, 229, 0.12);
+  --r20bg-whisper-bg: rgba(124, 58, 237, 0.07);
+  --r20bg-whisper-border: #7c3aed;
+  --r20bg-emote-bg: rgba(217, 119, 6, 0.07);
+  --r20bg-emote-border: #d97706;
+  --r20bg-roll-bg: rgba(15, 23, 42, 0.07);
+  --r20bg-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+  --r20bg-scroll-thumb: rgba(15, 23, 42, 0.18);
+  --r20bg-scroll-thumb-hover: rgba(15, 23, 42, 0.32);
+}
+
+/* ==========================================================================
+   Right Sidebar Shell & Clean Alignment
+   ========================================================================== */
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar *,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat-input,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat-input * {
+  box-sizing: border-box !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar {
+  background: var(--r20bg-bg-1) !important;
+  color: var(--r20bg-text-0) !important;
+  border-left: 1px solid var(--r20bg-border) !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.22) !important;
+}
+
+/* Thin, unobtrusive custom scrollbars inside sidebar */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar ::-webkit-scrollbar-thumb {
+  background: var(--r20bg-scroll-thumb);
+  border-radius: 999px;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar ::-webkit-scrollbar-thumb:hover {
+  background: var(--r20bg-scroll-thumb-hover);
+}
+
+/* Evenly Distributed, Centered Top Sidebar Tab Bar */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar ul.nav-tabs,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar .ui-tabs-nav {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  background: var(--r20bg-bg-0) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--r20bg-border) !important;
+  padding: 5px 6px !important;
+  margin: 0 !important;
+  gap: 2px !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar ul.nav-tabs > li,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar .ui-tabs-nav > li {
+  flex: 1 1 0 !important;
+  float: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar ul.nav-tabs > li > a,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar .ui-tabs-nav > li > a {
+  flex: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 7px !important;
+  color: var(--r20bg-text-2) !important;
+  padding: 7px 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar ul.nav-tabs > li > a:hover,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar .ui-tabs-nav > li > a:hover {
+  color: var(--r20bg-text-0) !important;
+  background: var(--r20bg-hover) !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar ul.nav-tabs > li.active > a,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar .ui-tabs-nav > li.ui-tabs-active > a {
+  color: var(--r20bg-accent) !important;
+  background: var(--r20bg-accent-soft) !important;
+}
+
+/* Sidebar collapse button */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #sidebarcontrol {
+  background: var(--r20bg-surface-float) !important;
+  color: var(--r20bg-text-1) !important;
+  border: 1px solid var(--r20bg-border-strong) !important;
+  border-right: none !important;
+  border-radius: 8px 0 0 8px !important;
+  box-shadow: var(--r20bg-shadow) !important;
+}
+
+/* ==========================================================================
+   Flat, Boxless Modern Chat Feed (Discord / Linear-style)
+   ========================================================================== */
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat {
+  background: var(--r20bg-bg-1) !important;
+  color: var(--r20bg-text-0) !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .content {
+  padding: 4px 0 20px !important;
+}
+
+/* Completely flat rows — NO cards, NO outer boxes */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message {
+  position: relative;
+  background: transparent !important;
+  color: var(--r20bg-text-0) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 6px 12px 7px 48px !important;
+  line-height: 1.45 !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message:hover {
+  background: var(--r20bg-hover) !important;
+}
+
+/* Whisper-quiet divider only when speaker changes (messages with an avatar/name) */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message:has(.avatar) {
+  border-top: 1px solid var(--r20bg-border-subtle) !important;
+  padding-top: 10px !important;
+  margin-top: 2px !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message:first-child,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .r20bg-chat-banner + .message {
+  border-top: none !important;
+  margin-top: 0 !important;
+}
+
+/* Continuation lines from the same speaker stay compact and flow naturally */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message:not(:has(.avatar)):not(.desc):not(.system) {
+  padding-top: 2px !important;
+  padding-bottom: 4px !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.you {
+  background: transparent !important;
+}
+
+/* Subtle left-bar accent ONLY for whispers and emotes (still no 4-sided box) */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.whisper,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.private {
+  background: var(--r20bg-whisper-bg) !important;
+  border-left: 2px solid var(--r20bg-whisper-border) !important;
+  padding-left: 46px !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.emote {
+  background: var(--r20bg-emote-bg) !important;
+  border-left: 2px solid var(--r20bg-emote-border) !important;
+  padding-left: 46px !important;
+  font-style: italic;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.desc {
+  color: var(--r20bg-text-1) !important;
+  padding: 8px 14px !important;
+  font-style: italic;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message .spacer {
+  display: none !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message .avatar {
+  top: 10px !important;
+  left: 12px !important;
+  width: 26px !important;
+  height: 26px !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message .avatar img {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 6px !important;
+  object-fit: cover;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message .by {
+  color: var(--r20bg-accent) !important;
+  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  margin-right: 4px;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message .tstamp {
+  color: var(--r20bg-text-2) !important;
+  font-size: 10.5px !important;
+}
+
+/* ==========================================================================
+   De-box Legacy /roll Output (.formula, .formattedformula, .rolled)
+   Strips 4 layers of ugly nested rectangles down to clean typography + 1 pill
+   ========================================================================== */
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.rollresult .formula {
+  display: inline-block;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 0 2px 0 !important;
+  color: var(--r20bg-text-2) !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  font-size: 11.5px !important;
+  line-height: 1.35 !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.rollresult .formula.formattedformula {
+  display: inline-flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 2px !important;
+  color: var(--r20bg-text-1) !important;
+  margin: 4px 0 6px 0 !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.rollresult .diceroll {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  position: relative !important;
+  min-width: 26px !important;
+  height: 26px !important;
+  vertical-align: middle !important;
+  border: none !important;
+  background: transparent !important;
+  padding: 0 3px !important;
+  margin: 0 1px !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.rollresult .diceroll .backing {
+  position: absolute !important;
+  top: 44% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  font-size: 24px !important;
+  opacity: 0.48 !important;
+  pointer-events: none !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.rollresult .diceroll .didroll {
+  position: relative !important;
+  top: 0 !important;
+  left: 0 !important;
+  z-index: 1 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  line-height: 1 !important;
+  font-weight: 700 !important;
+  color: var(--r20bg-text-0) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.rollresult .diceroll.critsuccess .didroll {
+  color: #4ade80 !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.rollresult .diceroll.critfail .didroll {
+  color: #f87171 !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.rollresult .rolled {
+  display: inline-flex !important;
+  align-items: center;
+  background: var(--r20bg-accent-soft) !important;
+  color: var(--r20bg-text-0) !important;
+  border: none !important;
+  border-radius: 6px !important;
+  padding: 2px 9px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  margin-left: 4px !important;
+}
+
+/* Inline roll results ONLY in plain chat messages — NEVER override roll templates! */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.general > .inlinerollresult,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.whisper > .inlinerollresult,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.emote > .inlinerollresult,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.desc > .inlinerollresult {
+  background: var(--r20bg-roll-bg) !important;
+  color: var(--r20bg-text-0) !important;
+  border: none !important;
+  border-radius: 5px !important;
+  padding: 1px 6px !important;
+  font-weight: 700 !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.general > .inlinerollresult.fullcrit,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.whisper > .inlinerollresult.fullcrit {
+  background: rgba(34, 197, 94, 0.22) !important;
+  color: #86efac !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.general > .inlinerollresult.fullfail,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.whisper > .inlinerollresult.fullfail {
+  background: rgba(239, 68, 68, 0.22) !important;
+  color: #fca5a5 !important;
+}
+
+/* Give native roll templates clean corners since outer .message is now flat */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message > div[class*="sheet-rolltemplate"] {
+  margin-top: 4px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+/* Quiet down Roll20's "Chat Tips" system box so it doesn't add visual noise */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .message.system,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat .chattips {
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid var(--r20bg-border-subtle) !important;
+  color: var(--r20bg-text-2) !important;
+  padding: 10px 14px !important;
+  opacity: 0.72;
+}
+
+/* ==========================================================================
+   Flush, Aligned Chat Input Dock (#textchat-input)
+   Always mirrors #rightsidebar's exact measured width via ResizeObserver
+   ========================================================================== */
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat-input {
+  background: var(--r20bg-bg-0) !important;
+  border: none !important;
+  border-top: 1px solid var(--r20bg-border) !important;
+  border-left: 1px solid var(--r20bg-border) !important;
+  padding: 8px 10px !important;
+  margin: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  width: var(--r20bg-actual-sidebar-width, 100%) !important;
+  max-width: var(--r20bg-actual-sidebar-width, 100%) !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat-input > div {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  max-width: 100% !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat-input textarea {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 0 6px 0 !important;
+  padding: 7px 9px !important;
+  background: var(--r20bg-bg-2) !important;
+  color: var(--r20bg-text-0) !important;
+  border: 1px solid var(--r20bg-border-strong) !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+  resize: none !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat-input select,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar input[type="text"],
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar input[type="search"],
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar select {
+  background: var(--r20bg-bg-2) !important;
+  color: var(--r20bg-text-0) !important;
+  border: 1px solid var(--r20bg-border-strong) !important;
+  border-radius: 7px !important;
+  box-shadow: none !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat-input textarea:focus,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar input:focus {
+  outline: none !important;
+  border-color: var(--r20bg-accent) !important;
+  box-shadow: 0 0 0 2px var(--r20bg-accent-soft) !important;
+}
+
+/* Sidebar Buttons */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar .btn,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat-input .btn {
+  background: var(--r20bg-bg-3) !important;
+  background-image: none !important;
+  color: var(--r20bg-text-0) !important;
+  border: 1px solid var(--r20bg-border-strong) !important;
+  border-radius: 7px !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #rightsidebar .btn:hover,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #textchat-input .btn:hover {
+  border-color: var(--r20bg-accent) !important;
+  background: var(--r20bg-accent-soft) !important;
+}
+
+/* Journal, Compendium, Art Library & Jukebox */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #journal,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #artlibrary,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #compendium,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #jukebox,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #decks,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #mysettings {
+  background: var(--r20bg-bg-1) !important;
+  color: var(--r20bg-text-0) !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #journal .journalitem,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #journal .dd-content {
+  border-radius: 6px !important;
+  border-color: var(--r20bg-border-subtle) !important;
+  background: transparent !important;
+  color: var(--r20bg-text-0) !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #journal .journalitem:hover,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #journal .dd-content:hover {
+  background: var(--r20bg-hover) !important;
+}
+
+/* ==========================================================================
+   Floating Toolbars (Legacy + Jumpgate/Modern)
+   ========================================================================== */
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #floatingtoolbar,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #secondary-toolbar,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #vm-toolbar,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #zoomclick {
+  background: var(--r20bg-surface-float) !important;
+  color: var(--r20bg-text-0) !important;
+  border: 1px solid var(--r20bg-border-strong) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--r20bg-shadow) !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #floatingtoolbar li {
+  border-color: var(--r20bg-border) !important;
+  color: var(--r20bg-text-1) !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #floatingtoolbar li:hover,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #floatingtoolbar li.activebutton {
+  background: var(--r20bg-accent-soft) !important;
+  color: var(--r20bg-text-0) !important;
+}
+
+html[data-r20bg-compact-toolbar="true"] #floatingtoolbar {
+  width: 38px !important;
+  left: 10px !important;
+}
+
+html[data-r20bg-compact-toolbar="true"] #floatingtoolbar li {
+  height: 34px !important;
+  line-height: 34px !important;
+}
+
+/* Page Toolbar Drawer */
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #page-toolbar {
+  background: var(--r20bg-surface-float) !important;
+  border-bottom: 1px solid var(--r20bg-border-strong) !important;
+  box-shadow: var(--r20bg-shadow) !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) #page-toolbar .handle {
+  background: var(--r20bg-surface-float) !important;
+  color: var(--r20bg-text-0) !important;
+  border: 1px solid var(--r20bg-border-strong) !important;
+  border-top: none !important;
+  border-radius: 0 0 8px 8px !important;
+}
+
+/* ==========================================================================
+   Dialog Window Chrome (Strictly outer frame — preserves .charsheet CSS!)
+   ========================================================================== */
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) .ui-dialog {
+  border: 1px solid var(--r20bg-border-strong) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--r20bg-shadow) !important;
+  background: var(--r20bg-bg-1) !important;
+  overflow: hidden;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) .ui-dialog .ui-dialog-titlebar {
+  background: var(--r20bg-bg-0) !important;
+  background-image: none !important;
+  color: var(--r20bg-text-0) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--r20bg-border) !important;
+  padding: 9px 14px !important;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-weight: 600 !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) .ui-dialog .ui-dialog-titlebar-close,
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) .ui-dialog .ui-dialog-titlebar-popout {
+  border-radius: 6px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+}
+
+html[data-r20bg-theme]:not([data-r20bg-theme="off"]) .ui-dialog .ui-dialog-titlebar-close:hover {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+
+/* ==========================================================================
+   Compact Player Zone (#playerzone) — Slim Pills with Small Circular Avatars
+   ========================================================================== */
+
+html[data-r20bg-compact-avatars="true"] #playerzone {
+  bottom: 8px !important;
+  left: 56px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  pointer-events: none;
+}
+
+html[data-r20bg-compact-avatars="true"] #playerzone .player {
+  position: relative !important;
+  pointer-events: auto;
+  margin: 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  height: 30px !important;
+  padding: 3px 10px 3px 4px !important;
+  border-radius: 999px !important;
+  background: rgba(16, 20, 29, 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Keep small circular player avatar photo inside the pill (supports both <img> and CSS background-image) */
+html[data-r20bg-compact-avatars="true"] #playerzone .player .video,
+html[data-r20bg-compact-avatars="true"] #playerzone .player .avatar {
+  position: static !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  max-width: 22px !important;
+  min-height: 22px !important;
+  max-height: 22px !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-r20bg-compact-avatars="true"] #playerzone .player .video img,
+html[data-r20bg-compact-avatars="true"] #playerzone .player .avatar img {
+  width: 22px !important;
+  height: 22px !important;
+  max-width: 22px !important;
+  max-height: 22px !important;
+  object-fit: cover !important;
+  border-radius: 999px !important;
+  display: block !important;
+  margin: 0 !important;
+}
+
+/* Hide extra Roll20 video overlay badges/controls inside the 22px avatar circle */
+html[data-r20bg-compact-avatars="true"] #playerzone .player .video > :not(img):not(video),
+html[data-r20bg-compact-avatars="true"] #playerzone .player .avatar > :not(img) {
+  display: none !important;
+}
+
+html[data-r20bg-compact-avatars="true"] #playerzone .player .playername {
+  position: static !important;
+  background: transparent !important;
+  color: #eef2f9 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: auto !important;
+  white-space: nowrap !important;
+}
+
+/* Discord-style corner player-color badge overlapping bottom-right of the 22px avatar */
+html[data-r20bg-compact-avatars="true"] #playerzone .player .color_picker,
+html[data-r20bg-compact-avatars="true"] #playerzone .player .color,
+html[data-r20bg-compact-avatars="true"] #playerzone .player .playercolor {
+  position: absolute !important;
+  left: 18px !important;
+  bottom: 2px !important;
+  top: auto !important;
+  right: auto !important;
+  z-index: 2 !important;
+  box-sizing: border-box !important;
+  width: 10px !important;
+  height: 10px !important;
+  min-width: 10px !important;
+  max-width: 10px !important;
+  min-height: 10px !important;
+  max-height: 10px !important;
+  border-radius: 999px !important;
+  border: 2px solid #10141d !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-r20bg-compact-avatars="true"] #playerzone .player .color_picker {
+  cursor: pointer !important;
+}
+
+/* ==========================================================================
+   Resizable Right Sidebar Width Wiring (Exact ResizeObserver sync)
+   ========================================================================== */
+
+html[data-r20bg-custom-sidebar="true"] #rightsidebar:not(.hidden):not([style*="display: none"]) {
+  width: var(--r20bg-sidebar-width) !important;
+  max-width: none !important;
+}
+
+html[data-r20bg-custom-sidebar="true"] body:not(.sidebarhidden) #sidebarcontrol {
+  right: var(--r20bg-actual-sidebar-width) !important;
+}
+
+html.r20bg-resizing,
+html.r20bg-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}

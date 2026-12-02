@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RollFast</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="../../icons/icon48.png" alt="" class="logo" />
+        <div>
+          <div class="title-row">
+            <h1>RollFast</h1>
+            <span class="ver">v1.5</span>
+          </div>
+          <p class="subtitle">Roll20 Performance &amp; Modern UI</p>
+        </div>
+      </div>
+      <label class="switch" title="Enable / Disable all modules">
+        <input type="checkbox" id="opt-enabled" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="stats-bar" id="stats-bar">
+      <div class="stat">
+        <span class="stat-label">FPS</span>
+        <strong class="stat-val" id="stat-fps">--</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">DOM</span>
+        <strong class="stat-val" id="stat-dom">--</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Chat</span>
+        <strong class="stat-val" id="stat-chat">--</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Heap</span>
+        <strong class="stat-val" id="stat-heap">--</strong>
+      </div>
+    </section>
+    <div class="status-note" id="status-note">Checking active Roll20 tab...</div>
+
+    <main class="content" id="controls-wrap">
+      <section class="card">
+        <div class="card-title">Performance Engine</div>
+
+        <div class="field-row">
+          <div class="field-copy">
+            <span class="field-label">FPS Frame Pacer</span>
+            <span class="field-desc">Native vsync while active, 15 FPS when idle</span>
+          </div>
+          <select id="opt-fpsMode" class="select">
+            <option value="adaptive60">Adaptive 60 (60 / 15)</option>
+            <option value="adaptive120">Adaptive 120 (120 / 15)</option>
+            <option value="adaptive">Adaptive Native (Native / 15)</option>
+            <option value="cap60">Cap 60 FPS</option>
+            <option value="cap45">Cap 45 FPS</option>
+            <option value="cap30">Cap 30 FPS</option>
+            <option value="native">Native (Off)</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field-copy">
+            <span class="field-label">GPU readPixels Fix</span>
+            <span class="field-desc">Stop 166–490ms Babylon GPU stalls</span>
+          </div>
+          <select id="opt-readPixelsMode" class="select">
+            <option value="clickOnly">Click-Only</option>
+            <option value="blockAll">Block All 32×1</option>
+            <option value="off">Off (Native)</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field-copy">
+            <span class="field-label">Offscreen 2D Backing (Reload)</span>
+            <span class="field-desc">Keep offscreen 2D tile canvases in RAM to prevent VRAM churn</span>
+          </div>
+          <select id="opt-offscreen2dMode" class="select">
+            <option value="allRam">All Offscreen RAM</option>
+            <option value="largeOnly">Large Only (&ge;2048px)</option>
+            <option value="native">Native (GPU)</option>
+          </select>
+        </div>
+
+        <div class="field-row">
+          <div class="field-copy">
+            <span class="field-label">Square Tile Scroll Mode</span>
+            <span class="field-desc">Scale 2048px tiles to 512px mid-scroll, sharpen at rest</span>
+          </div>
+          <select id="opt-tileScrollMode" class="select">
+            <option value="scale512">Live 512px Scale</option>
+            <option value="defer">Defer Tiles</option>
+            <option value="off">Off (Full Res)</option>
+          </select>
+        </div>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">Defer Scroll Mipmaps</span>
+            <span class="field-desc">Skip dynamic texture mipmaps while scrolling, restore at rest</span>
+          </div>
+          <input type="checkbox" id="opt-smartWebglDedup" />
+        </label>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">60Hz Wheel Coalescer</span>
+            <span class="field-desc">Merge rapid wheel bursts to 60Hz (first tick instant)</span>
+          </div>
+          <input type="checkbox" id="opt-zoomCoalesce" />
+        </label>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">Fast WebGL Canvas (Reload)</span>
+            <span class="field-desc">High-perf GPU, disable heavy MSAA &amp; buffer copy</span>
+          </div>
+          <input type="checkbox" id="opt-fastCanvas" />
+        </label>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">Cap Canvas 1x DPR (Reload)</span>
+            <span class="field-desc">Cuts GPU pixel fill-rate up to 4× on HiDPI screens</span>
+          </div>
+          <input type="checkbox" id="opt-capCanvasDpr" />
+        </label>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">Chat History Trimmer</span>
+            <span class="field-desc">Park old messages in memory (restorable)</span>
+          </div>
+          <input type="checkbox" id="opt-chatTrimmer" />
+        </label>
+
+        <div class="slider-row" id="chat-limit-row">
+          <span class="field-desc">Max active chat nodes: <strong id="chat-max-val">120</strong></span>
+          <input type="range" id="opt-chatMaxMessages" min="40" max="300" step="20" />
+        </div>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">CSS Containment &amp; Lazy Paint</span>
+            <span class="field-desc">Skip layout/paint for off-screen chat &amp; journal</span>
+          </div>
+          <input type="checkbox" id="opt-cssContainment" />
+        </label>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">Snappy UI (Reduce Motion)</span>
+            <span class="field-desc">Strip sluggish legacy UI transitions</span>
+          </div>
+          <input type="checkbox" id="opt-reduceMotion" />
+        </label>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">Lazy Sidebar Images</span>
+            <span class="field-desc">Defer off-screen journal &amp; art thumbnails</span>
+          </div>
+          <input type="checkbox" id="opt-lazyImages" />
+        </label>
+      </section>
+
+      <section class="card">
+        <div class="card-title">Modern UI &amp; Workflow</div>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">Modern Flat UI Theme</span>
+            <span class="field-desc">Clean boxless chat, aligned sidebar &amp; dialogs</span>
+          </div>
+          <input type="checkbox" id="opt-modernTheme" />
+        </label>
+
+        <div class="preset-pills" id="theme-presets">
+          <button type="button" class="pill" data-preset="obsidian">Obsidian</button>
+          <button type="button" class="pill" data-preset="slate">Nordic Slate</button>
+          <button type="button" class="pill" data-preset="light">Clean Light</button>
+        </div>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">Compact Player Avatars</span>
+            <span class="field-desc">Turn bulky bottom boxes into slim name pills</span>
+          </div>
+          <input type="checkbox" id="opt-compactAvatars" />
+        </label>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">Compact Floating Toolbar</span>
+            <span class="field-desc">Tighter left toolbar footprint</span>
+          </div>
+          <input type="checkbox" id="opt-compactToolbar" />
+        </label>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">Resizable Right Sidebar</span>
+            <span class="field-desc">Drag left edge of sidebar (double-click resets)</span>
+          </div>
+          <input type="checkbox" id="opt-resizableSidebar" />
+        </label>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">Command Palette (Ctrl/⌘+K)</span>
+            <span class="field-desc">Quick-open journal sheets, tabs &amp; actions</span>
+          </div>
+          <input type="checkbox" id="opt-commandPalette" />
+        </label>
+
+        <label class="toggle-row">
+          <div class="field-copy">
+            <span class="field-label">In-Page Performance HUD</span>
+            <span class="field-desc">Draggable FPS / DOM pill + quick controls</span>
+          </div>
+          <input type="checkbox" id="opt-showPerfHud" />
+        </label>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <button type="button" class="btn" id="btn-diag" disabled>Warming up…</button>
+      <button type="button" class="btn" id="btn-trim">Trim Chat</button>
+      <button type="button" class="btn btn-ghost" id="btn-reset">Reset</button>
+    </footer>
+  </div>
+
+  <script src="../shared/config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

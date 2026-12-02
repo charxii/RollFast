@@ -1,0 +1,4 @@
+# Ignore Chrome DevTools traces and temporary artifacts
+*.gz
+Trace-*.json
+.DS_Store

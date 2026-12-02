@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "RollFast",
+  "short_name": "RollFast",
+  "version": "1.5.1",
+  "description": "Fixes Roll20 scroll/zoom GPU stalls, readPixels freezes, and tile VRAM churn, and the UI is slightly less annoying.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://app.roll20.net/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "RollFast",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://app.roll20.net/editor*"
+      ],
+      "js": [
+        "src/main-world/state.js",
+        "src/main-world/webgl-optimizer.js",
+        "src/main-world/frame-governor.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://app.roll20.net/editor*"
+      ],
+      "css": [
+        "src/styles/perf.css",
+        "src/styles/theme.css",
+        "src/styles/components.css"
+      ],
+      "js": [
+        "src/shared/config.js",
+        "src/content/perf-dom.js",
+        "src/content/ui-ux.js",
+        "src/content/perf-hud.js",
+        "src/content/bootstrap.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
